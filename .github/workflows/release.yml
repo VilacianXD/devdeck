@@ -1,0 +1,32 @@
+name: Build & Release DevDeck
+
+on:
+  push:
+    tags:
+      - 'v*' # Dispara quando você envia uma tag de versão, ex: v1.0.1, v1.0.2
+  workflow_dispatch: # Permite disparar manualmente pelo botão no painel do GitHub Actions
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: 📥 Clonar Repositório
+        uses: actions/checkout@v4
+
+      - name: ⚙️ Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: 📦 Instalar Dependências
+        run: npm ci
+
+      - name: 🚀 Compilar e Publicar Release no GitHub
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx electron-builder --publish always

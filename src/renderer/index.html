@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevDeck — Steam Big Picture Launcher</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-dark">
+  <!-- Titlebar for Frameless Window -->
+  <header class="titlebar">
+    <div class="titlebar-drag">
+      <div class="logo-group">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+        </div>
+        <span class="logo-text">DEV<strong>DECK</strong></span>
+        <span class="logo-badge">BIG PICTURE</span>
+      </div>
+    </div>
+    
+    <div class="titlebar-center">
+      <div class="system-time" id="system-time">00:00</div>
+      <div class="running-indicator" id="global-running-count" title="Projetos em execução">
+        <span class="pulse-dot"></span>
+        <span class="count-text">0 Rodando</span>
+      </div>
+      <div class="updater-indicator hidden" id="updater-pill" title="Atualização do DevDeck">
+        <span class="update-icon">🚀</span>
+        <span class="update-text" id="updater-pill-text">Nova Versão</span>
+        <button class="update-action-btn" id="btn-updater-pill-action">Reiniciar</button>
+      </div>
+    </div>
+
+    <div class="titlebar-controls">
+      <button class="win-btn" id="btn-minimize" title="Minimizar">
+        <svg viewBox="0 0 24 24"><line x1="4" y1="12" x2="20" y2="12"></line></svg>
+      </button>
+      <button class="win-btn" id="btn-fullscreen" title="Tela Cheia (F11)">
+        <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
+      </button>
+      <button class="win-btn" id="btn-maximize" title="Maximizar">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg>
+      </button>
+      <button class="win-btn btn-close" id="btn-close" title="Fechar">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="app-layout">
+    <!-- Top Nav & Filter Controls -->
+    <nav class="top-nav">
+      <div class="nav-filters" id="category-filters">
+        <button class="filter-pill active" data-filter="all">
+          <span class="icon">🎮</span> Todos <span class="badge" id="count-all">0</span>
+        </button>
+        <button class="filter-pill" data-filter="favorites">
+          <span class="icon">⭐</span> Favoritos <span class="badge" id="count-fav">0</span>
+        </button>
+        <button class="filter-pill" data-filter="running">
+          <span class="icon">⚡</span> Rodando <span class="badge" id="count-running">0</span>
+        </button>
+        <button class="filter-pill" data-filter="Jogo">
+          <span class="icon">🕹️</span> Jogos
+        </button>
+        <button class="filter-pill" data-filter="Web App">
+          <span class="icon">🌐</span> Web Apps
+        </button>
+        <button class="filter-pill" data-filter="IA & Automação">
+          <span class="icon">🤖</span> IA & Bots
+        </button>
+        <button class="filter-pill" data-filter="Aplicativo">
+          <span class="icon">💻</span> Apps & Ferramentas
+        </button>
+      </div>
+
+      <div class="nav-actions">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="search-input" placeholder="Buscar jogos e apps..." autocomplete="off">
+          <span class="search-shortcut">/</span>
+        </div>
+
+        <button class="action-btn" id="btn-refresh" title="Escanear e Atualizar Catálogo">
+          <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+        </button>
+
+        <button class="action-btn" id="btn-add-folder" title="Adicionar Pasta Monitorada">
+          <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path><line x1="12" y1="11" x2="12" y2="17"></line><line x1="9" y1="14" x2="15" y2="14"></line></svg>
+        </button>
+
+        <button class="action-btn" id="btn-toggle-logs" title="Abrir Console de Logs">
+          <svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+        </button>
+
+        <button class="action-btn" id="btn-open-settings" title="Configurações">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Hero Spotlight Section -->
+    <section class="hero-spotlight" id="hero-section">
+      <div class="hero-bg" id="hero-backdrop"></div>
+      <div class="hero-gradient-overlay"></div>
+
+      <div class="hero-content">
+        <div class="hero-cover-wrap" id="hero-cover-container">
+          <div class="hero-cover-img" id="hero-cover"></div>
+        </div>
+
+        <div class="hero-details">
+          <div class="hero-meta-header">
+            <span class="category-tag" id="hero-category">JOGO</span>
+            <span class="status-tag" id="hero-status-tag">PRONTO</span>
+            <div class="tech-tags" id="hero-tags"></div>
+          </div>
+
+          <h1 class="hero-title" id="hero-title">Selecione um Projeto</h1>
+          <p class="hero-description" id="hero-desc">Explore seus jogos, aplicativos web, automações e protótipos criados no ecossistema.</p>
+          <div class="hero-path" id="hero-path">C:\Users\bruno\...</div>
+
+          <div class="hero-actions">
+            <button class="btn-play" id="hero-btn-play">
+              <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              <span>JOGAR / EXECUTAR</span>
+            </button>
+
+            <button class="btn-stop hidden" id="hero-btn-stop">
+              <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect></svg>
+              <span>PARAR PROCESSO</span>
+            </button>
+
+            <button class="btn-secondary" id="hero-btn-vscode" title="Abrir no Visual Studio Code">
+              <svg viewBox="0 0 24 24"><path d="M16.5 9.4 7.55 2.5a1.5 1.5 0 0 0-2.3 1.2v16.6a1.5 1.5 0 0 0 2.3 1.2l8.95-6.9a1.5 1.5 0 0 0 0-2.2zM21 16V8l-4.5 4L21 16z"></path></svg>
+              <span>VS Code</span>
+            </button>
+
+            <button class="btn-secondary" id="hero-btn-folder" title="Abrir Pasta no Explorer">
+              <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+              <span>Pasta</span>
+            </button>
+
+            <button class="btn-secondary" id="hero-btn-terminal" title="Abrir PowerShell nesta pasta">
+              <svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+              <span>Terminal</span>
+            </button>
+
+            <button class="btn-icon" id="hero-btn-fav" title="Favoritar Projeto">
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            </button>
+
+            <button class="btn-icon" id="hero-btn-edit" title="Editar Configurações do Projeto">
+              <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Library Grid -->
+    <section class="library-section">
+      <div class="library-header">
+        <h2 class="section-title">SUA BIBLIOTECA</h2>
+        <span class="gamepad-hint"><span class="key-tag">↑↓←→</span> Navegar • <span class="key-tag">Enter</span> Jogar • <span class="key-tag">F</span> Favoritar</span>
+      </div>
+
+      <div class="cards-grid" id="projects-grid">
+        <!-- Cards dynamically injected here -->
+      </div>
+
+      <div class="empty-state hidden" id="empty-state">
+        <div class="empty-icon">🔍</div>
+        <h3>Nenhum projeto encontrado</h3>
+        <p>Tente ajustar os filtros ou adicione uma pasta monitorada.</p>
+        <button class="btn-secondary" id="btn-empty-add-folder">Adicionar Pasta</button>
+      </div>
+  <!-- Floating Log / Process Toast -->
+  <div class="toast-log-pill hidden" id="toast-log-pill">
+    <span class="pulse-dot"></span>
+    <span class="toast-text" id="toast-text">Projeto em execução</span>
+    <button class="btn-toast-view" id="btn-toast-open-logs">Ver Console</button>
+    <button class="btn-toast-close" id="btn-toast-close">✕</button>
+  </div>
+
+  <!-- Live Console Drawer -->
+  <aside class="console-drawer" id="console-drawer">
+    <div class="drawer-header">
+      <div class="drawer-title">
+        <span class="terminal-dot"></span>
+        <span>CONSOLE DE EXECUÇÃO EM TEMPO REAL</span>
+      </div>
+      <div class="drawer-controls">
+        <button class="btn-small" id="btn-clear-logs">Limpar</button>
+        <button class="btn-drawer-action" id="btn-minimize-logs" title="Minimizar Console">─</button>
+        <button class="btn-drawer-action" id="btn-close-logs" title="Fechar Console">✕</button>
+      </div>
+    </div>
+    <div class="drawer-body" id="console-logs">
+      <div class="log-line text-muted">[DevDeck] Sistema pronto. Clique em Jogar/Executar para iniciar projetos.</div>
+    </div>
+  </aside>
+
+  <!-- Edit Project Modal -->
+  <div class="modal-overlay hidden" id="modal-edit-project">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Configurar Projeto</h3>
+        <button class="modal-close" id="btn-close-modal-edit">✕</button>
+      </div>
+      <form id="form-edit-project" class="modal-form">
+        <input type="hidden" id="edit-project-id">
+
+        <div class="form-group">
+          <label>Nome do Projeto</label>
+          <input type="text" id="edit-project-name" required>
+        </div>
+
+        <div class="form-group">
+          <label>Categoria</label>
+          <select id="edit-project-category">
+            <option value="Jogo">Jogo</option>
+            <option value="Web App">Web App</option>
+            <option value="IA & Automação">IA & Automação</option>
+            <option value="Aplicativo">Aplicativo</option>
+            <option value="Extensão">Extensão</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Comando de Execução (Personalizado)</label>
+          <input type="text" id="edit-project-command" placeholder="ex: npm run dev, python app.py, index.html...">
+          <small class="form-hint">Deixe em branco para usar a detecção automática inteligente.</small>
+        </div>
+
+        <div class="form-group">
+          <label>Capa / Banner Personalizado</label>
+          <div class="file-picker-row">
+            <input type="text" id="edit-project-cover" placeholder="Caminho da imagem..." readonly>
+            <button type="button" class="btn-secondary" id="btn-choose-cover">Escolher Imagem</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Descrição</label>
+          <textarea id="edit-project-desc" rows="3"></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="btn-cancel-edit">Cancelar</button>
+          <button type="submit" class="btn-primary">Salvar Alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay hidden" id="modal-settings">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Configurações do DevDeck</h3>
+        <button class="modal-close" id="btn-close-modal-settings">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-section">
+          <h4>Pastas Monitoradas Automaticamente</h4>
+          <p class="settings-desc">O DevDeck vigia estas pastas em tempo real. Novos projetos e jogos criados nelas aparecem instantaneamente no launcher!</p>
+          <ul class="monitored-list" id="monitored-folders-list"></ul>
+          <button class="btn-secondary mt-2" id="btn-settings-add-folder">➕ Adicionar Nova Pasta</button>
+        </div>
+
+        <div class="settings-section">
+          <h4>Preferências da Experiência</h4>
+          <label class="checkbox-label">
+            <input type="checkbox" id="setting-fullscreen">
+            <span>Iniciar sempre em Modo Tela Cheia (Big Picture)</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="setting-sound-effects" checked>
+            <span>Efeitos Sonoros Retrô / Arcade (UI Chimes)</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="setting-auto-open-console">
+            <span>Expandir painel de logs automaticamente ao iniciar jogo</span>
+          </label>
+        </div>
+
+        <div class="settings-section">
+          <h4>Atualizações do Sistema</h4>
+          <div class="update-card">
+            <div class="update-card-header">
+              <div class="update-card-info">
+                <span class="version-badge" id="current-app-version">v1.0.0</span>
+                <span class="update-status-text" id="update-status-desc">Pronto para buscar novas versões.</span>
+              </div>
+              <button type="button" class="btn-secondary" id="btn-check-updates-manual">🔍 Verificar Atualizações</button>
+            </div>
+            <div class="update-progress-container hidden" id="update-progress-container">
+              <div class="update-progress-fill" id="update-progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="btn-save-settings">Concluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Update Ready Modal Dialog -->
+  <div class="modal-overlay hidden" id="modal-update-ready">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h3>🚀 Atualização Pronta!</h3>
+        <button class="modal-close" id="btn-close-modal-update">✕</button>
+      </div>
+      <div class="modal-body text-center">
+        <p class="mb-2">A nova versão <strong id="modal-update-version" class="text-cyan">v1.0.1</strong> foi baixada com sucesso e está pronta para ser instalada.</p>
+        <p class="text-muted small">Deseja reiniciar o DevDeck agora para aplicar as novidades?</p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="btn-update-later">Mais Tarde</button>
+        <button type="button" class="btn-primary" id="btn-update-restart-now">Reiniciar Agora</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

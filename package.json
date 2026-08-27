@@ -1,0 +1,63 @@
+{
+  "name": "devdeck",
+  "version": "1.0.0",
+  "description": "DevDeck - Steam Big Picture style Game & App Launcher for Bruno's Projects",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder",
+    "release": "electron-builder --publish always"
+  },
+  "keywords": [
+    "launcher",
+    "steam-big-picture",
+    "game-hub",
+    "devdeck"
+  ],
+  "author": "Bruno",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/VilacianXD/devdeck.git"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.9"
+  },
+  "devDependencies": {
+    "chokidar": "^4.0.3",
+    "electron": "^40.4.1",
+    "electron-builder": "^26.15.3"
+  },
+  "build": {
+    "appId": "com.bruno.devdeck",
+    "productName": "DevDeck",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "src/renderer/assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "VilacianXD",
+      "repo": "devdeck"
+    }
+  }
+}
