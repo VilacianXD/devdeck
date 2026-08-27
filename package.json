@@ -57,7 +57,8 @@
     "publish": {
       "provider": "github",
       "owner": "VilacianXD",
-      "repo": "devdeck"
+      "repo": "devdeck",
+      "releaseType": "release"
     }
   }
 }
